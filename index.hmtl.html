@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BibliotecaGo — Plataforma de Acceso al Conocimiento</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES Y SISTEMA DE DISEÑO (REGLA 60-30-10)
+       ========================================================================== */
+    :root {
+      /* 60% Color Dominante: Blanco cálido / Neutro claro */
+      --color-bg-dominant: #F9F9F9;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F0F3F8;
+      --color-border: #D5DCE6;
+
+      /* 30% Color Secundario: Azul oscuro institucional */
+      --color-secondary: #2A4D8F;
+      --color-secondary-dark: #1E386B;
+      --color-secondary-light: #E8EEF9;
+
+      /* 10% Color de Acento / Llamada a la acción: Verde oscuro accesible */
+      --color-accent: #2E7D32;
+      --color-accent-dark: #1B5E20;
+      --color-accent-light: #E8F5E9;
+
+      /* Texto y Semántica (Alto Contraste WCAG AA/AAA) */
+      --color-text-main: #1A202C;
+      --color-text-muted: #4A5568;
+      --color-danger: #B91C1C;
+      --color-danger-bg: #FEF2F2;
+      --color-warning: #92400E;
+      --color-warning-bg: #FFFBEB;
+
+      /* Espaciado, Radios y Sombras */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(42, 77, 143, 0.06);
+      --shadow-md: 0 6px 16px rgba(42, 77, 143, 0.10);
+      --shadow-lg: 0 12px 28px rgba(26, 32, 44, 0.16);
+      --transition: all 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. RESET Y ESTILOS BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--color-bg-dominant);
+      color: var(--color-text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Foco accesible visible para navegación por teclado */
+    :focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       3. ENCABEZADO Y NAVEGACIÓN PRINCIPAL (30% AZUL OSCURO)
+       ========================================================================== */
+    .main-header {
+      background-color: var(--color-secondary);
+      color: #FFFFFF;
+      padding: 1rem 0;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      background-color: var(--color-accent);
+      color: #FFFFFF;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      color: #DCE6F7;
+      display: block;
+    }
+
+    /* Navegación entre los 3 perfiles */
+    .profile-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: var(--color-secondary-dark);
+      padding: 0.35rem;
+      border-radius: var(--radius-md);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #E2E8F0;
+      border: 2px solid transparent;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background-color: var(--color-bg-dominant);
+      color: var(--color-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Interruptor Global de IA Simulada */
+    .ai-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ai-toggle-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #94A3B8;
+      transition: var(--transition);
+      border-radius: 34px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: var(--transition);
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--color-accent);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* ==========================================================================
+       4. COMPONENTES COMUNES Y SISTEMA DE BOTONES
+       ========================================================================== */
+    main {
+      flex: 1;
+      padding: 2rem 0 3.5rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-banner {
+      background-color: var(--color-surface);
+      border-left: 5px solid var(--color-secondary);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-banner h2 {
+      color: var(--color-secondary);
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .section-banner p {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Botones con etiquetas claras y 10% verde de acento */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background-color: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background-color: var(--color-accent-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--color-secondary);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--color-secondary-dark);
+    }
+
+    .btn-outline {
+      background-color: var(--color-surface);
+      color: var(--color-secondary);
+      border-color: var(--color-secondary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--color-secondary-light);
+    }
+
+    .btn-danger-outline {
+      background-color: var(--color-surface);
+      color: var(--color-danger);
+      border-color: var(--color-danger);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: var(--color-danger-bg);
+    }
+
+    /* Etiqueta de identificación obligatoria de IA Simulada */
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--color-secondary-light);
+      color: var(--color-secondary);
+      border: 1px solid var(--color-secondary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    /* Buscadores y Filtros */
+    .controls-panel {
+      background-color: var(--color-surface);
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.75rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-input-group {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.6rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      background-color: var(--color-bg-dominant);
+      color: var(--color-text-main);
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--color-secondary);
+      background-color: #FFFFFF;
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-secondary);
+      pointer-events: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filter-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--color-secondary);
+      margin-right: 0.25rem;
+    }
+
+    .chip {
+      background-color: var(--color-bg-dominant);
+      color: var(--color-text-main);
+      border: 1.5px solid var(--color-border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip:hover {
+      border-color: var(--color-secondary);
+      color: var(--color-secondary);
+    }
+
+    .chip.active {
+      background-color: var(--color-secondary);
+      color: #FFFFFF;
+      border-color: var(--color-secondary);
+    }
+
+    /* Cuadrícula y Tarjetas */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .card-header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag-category {
+      background-color: var(--color-secondary-light);
+      color: var(--color-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .status-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .status-available {
+      background-color: var(--color-accent-light);
+      color: var(--color-accent-dark);
+    }
+
+    .status-loaned {
+      background-color: var(--color-warning-bg);
+      color: var(--color-warning);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--color-text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-author {
+      font-size: 0.92rem;
+      color: var(--color-text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+
+    .card-footer .btn {
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       5. MÓDULOS DE IA SIMULADA (ESTUDIANTES Y DOCENTES)
+       ========================================================================== */
+    .ai-module {
+      background-color: var(--color-surface);
+      border: 2px solid var(--color-secondary);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ai-module.hidden {
+      display: none;
+    }
+
+    .ai-module-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ai-module-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--color-secondary);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ai-rec-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .ai-rec-item {
+      background-color: var(--color-bg-dominant);
+      border: 1px solid var(--color-border);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .ai-reason {
+      font-size: 0.8rem;
+      color: var(--color-accent-dark);
+      font-weight: 600;
+    }
+
+    /* Asistente Docente Interactivo */
+    .assistant-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .assistant-select {
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--color-border);
+      font-size: 0.95rem;
+      background-color: var(--color-bg-dominant);
+      color: var(--color-text-main);
+      min-width: 220px;
+    }
+
+    .assistant-output {
+      background-color: var(--color-surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--color-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       6. PANTALLA 3 — ADULTOS MAYORES (ALTA ACCESIBILIDAD)
+       ========================================================================== */
+    .senior-mode {
+      font-size: 20px; /* Base >= 20px */
+      line-height: 1.65;
+    }
+
+    .senior-mode .section-banner h2 {
+      font-size: 1.9rem;
+    }
+
+    .senior-mode .section-banner p {
+      font-size: 1.15rem;
+      color: var(--color-text-main);
+    }
+
+    .senior-search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background-color: var(--color-surface);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--color-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .senior-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1.25rem;
+      border: 3px solid var(--color-secondary);
+      border-radius: var(--radius-md);
+      background-color: #FFFFFF;
+      color: var(--color-text-main);
+    }
+
+    .senior-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn-senior {
+      padding: 1rem 1.6rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      min-height: 58px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .voice-feedback {
+      background-color: var(--color-secondary-light);
+      border: 2px solid var(--color-secondary);
+      color: var(--color-secondary-dark);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .voice-feedback.active {
+      display: flex;
+    }
+
+    .pulse-dot {
+      width: 16px;
+      height: 16px;
+      background-color: var(--color-accent);
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
+      70% { transform: scale(1.15); box-shadow: 0 0 0 12px rgba(46, 125, 50, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+    }
+
+    .senior-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .senior-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-secondary);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .senior-card h3 {
+      font-size: 1.45rem;
+      color: var(--color-secondary);
+    }
+
+    .senior-card .author {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--color-text-main);
+    }
+
+    .senior-card p {
+      font-size: 1.1rem;
+      color: var(--color-text-main);
+    }
+
+    /* ==========================================================================
+       7. MODALES (CONFIRMACIÓN, LECTURA CÓMODA Y GUARDADOS)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(26, 32, 44, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--color-surface);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+      border-top: 6px solid var(--color-secondary);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-box.reader-modal {
+      max-width: 780px;
+      border-top-color: var(--color-accent);
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      color: var(--color-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-body {
+      margin-bottom: 1.5rem;
+      color: var(--color-text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--color-bg-dominant);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .reader-content {
+      font-size: 22px;
+      line-height: 1.8;
+      color: #111827;
+      background-color: #FFFFFF;
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+    }
+
+    /* ==========================================================================
+       8. NOTIFICACIONES TOAST Y ESTADOS VACÍOS
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      z-index: 300;
+      max-width: 380px;
+    }
+
+    .toast {
+      background-color: var(--color-secondary-dark);
+      color: #FFFFFF;
+      padding: 0.95rem 1.25rem;
+      border-radius: var(--radius-md);
+      border-left: 6px solid var(--color-accent);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      animation: slideInRight 0.25s ease-out;
+    }
+
+    .toast.warning {
+      border-left-color: #F59E0B;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      background-color: var(--color-surface);
+      padding: 3rem 1.5rem;
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--color-border);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state h3 {
+      color: var(--color-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Pie de página institucional */
+    .main-footer {
+      background-color: var(--color-secondary-dark);
+      color: #DCE6F7;
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.88rem;
+      margin-top: auto;
+    }
+
+    /* Responsividad Móvil */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .profile-nav {
+        justify-content: center;
+      }
+      .nav-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 0.55rem 0.65rem;
+        font-size: 0.88rem;
+      }
+      .ai-toggle-wrapper {
+        justify-content: space-between;
+      }
+      .toast-container {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ENCABEZADO GLOBAL Y NAVEGACIÓN DE PERFILES
+       ======================================================================== -->
+  <header class="main-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">BG</div>
+        <div class="brand-text">
+          <h1>BibliotecaGo</h1>
+          <span>Acceso inclusivo al conocimiento</span>
+        </div>
+      </div>
+
+      <nav class="profile-nav" aria-label="Selector de perfil de usuario">
+        <button type="button" class="nav-btn active" data-target="view-estudiantes" aria-pressed="true">
+          🎓 Estudiantes
+        </button>
+        <button type="button" class="nav-btn" data-target="view-docentes" aria-pressed="false">
+          📚 Docentes
+        </button>
+        <button type="button" class="nav-btn" data-target="view-mayores" aria-pressed="false">
+          👓 Adultos mayores
+        </button>
+      </nav>
+
+      <div class="ai-toggle-wrapper" title="Activa o desactiva las funciones de asistencia automatizada simulada">
+        <label for="global-ai-switch" class="ai-toggle-label">
+          Funciones IA Simulada
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="global-ai-switch" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         PANTALLA 1: ESTUDIANTES
+         ====================================================================== -->
+    <section id="view-estudiantes" class="view-section active" aria-labelledby="heading-estudiantes">
+      <div class="section-banner">
+        <div>
+          <h2 id="heading-estudiantes">Catálogo Académico — Estudiantes</h2>
+          <p>Busca bibliografía por asignatura, solicita préstamos con confirmación segura y explora sugerencias.</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-ver-prestamos">
+            📋 Mis préstamos activos (<span id="loan-count">0</span>/3)
+          </button>
+        </div>
+      </div>
+
+      <!-- Módulo de Recomendaciones Inteligentes Simuladas -->
+      <aside id="student-ai-module" class="ai-module" aria-label="Recomendaciones inteligentes simuladas">
+        <div class="ai-module-header">
+          <div class="ai-module-title">
+            <span>✨ Recomendaciones para tu estudio</span>
+            <span class="ai-badge">IA Simulada • Sugerencia automatizada</span>
+          </div>
+          <small style="color: var(--color-text-muted);">Basado en tu asignatura y búsqueda actual</small>
+        </div>
+        <div id="student-ai-list" class="ai-rec-list"></div>
+      </aside>
+
+      <!-- Buscador y Filtros por Asignatura -->
+      <div class="controls-panel">
+        <div class="search-row">
+          <div class="search-input-group">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="student-search" class="search-input" placeholder="Buscar por título, autor o palabra clave..." aria-label="Buscar libros para estudiantes">
+          </div>
+          <button type="button" class="btn btn-outline" id="student-clear-filters">Limpiar filtros</button>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por asignatura">
+          <span class="filter-label">Asignatura:</span>
+          <button type="button" class="chip active" data-subject="Todas">Todas</button>
+          <button type="button" class="chip" data-subject="Matemáticas">Matemáticas</button>
+          <button type="button" class="chip" data-subject="Historia">Historia</button>
+          <button type="button" class="chip" data-subject="Ciencias">Ciencias</button>
+          <button type="button" class="chip" data-subject="Literatura">Literatura</button>
+          <button type="button" class="chip" data-subject="Informática">Informática</button>
+        </div>
+      </div>
+
+      <!-- Resultados de Libros -->
+      <div id="student-books-grid" class="cards-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 2: DOCENTES
+         ====================================================================== -->
+    <section id="view-docentes" class="view-section" aria-labelledby="heading-docentes">
+      <div class="section-banner">
+        <div>
+          <h2 id="heading-docentes">Repositorio Pedagógico — Docentes</h2>
+          <p>Encuentra guías didácticas, artículos científicos y syllabus. Guarda recursos para tus clases.</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary" id="btn-ver-guardados">
+            🔖 Recursos guardados (<span id="saved-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Asistente Inteligente Simulado para Docentes -->
+      <aside id="teacher-ai-module" class="ai-module" aria-label="Asistente pedagógico simulado">
+        <div class="ai-module-header">
+          <div class="ai-module-title">
+            <span>🧭 Asistente de Planificación Docente</span>
+            <span class="ai-badge">IA Simulada • Generador basado en reglas</span>
+          </div>
+          <small style="color: var(--color-text-muted);">Simulación local sin conexión externa</small>
+        </div>
+        <div class="assistant-controls">
+          <select id="assistant-specialty" class="assistant-select" aria-label="Selecciona especialidad para el asistente">
+            <option value="Pedagogía">Especialidad: Pedagogía e Innovación</option>
+            <option value="Ingeniería">Especialidad: Ingeniería y Tecnología</option>
+            <option value="Humanidades">Especialidad: Humanidades y Ética</option>
+            <option value="Ciencias">Especialidad: Ciencias Experimentales</option>
+          </select>
+          <select id="assistant-goal" class="assistant-select" aria-label="Selecciona objetivo didáctico">
+            <option value="plan">Objetivo: Estructura de sesión (90 min)</option>
+            <option value="evaluacion">Objetivo: Rúbrica de evaluación activa</option>
+            <option value="bibliografia">Objetivo: Bibliografía base recomendada</option>
+          </select>
+          <button type="button" class="btn btn-accent" id="btn-generate-assistant">
+            Generar propuesta didáctica
+          </button>
+        </div>
+        <div id="assistant-output" class="assistant-output">
+          Selecciona una especialidad y un objetivo didáctico, luego pulsa <strong>"Generar propuesta didáctica"</strong> para obtener una guía estructurada simulada.
+        </div>
+      </aside>
+
+      <!-- Buscador y Filtros por Especialidad -->
+      <div class="controls-panel">
+        <div class="search-row">
+          <div class="search-input-group">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="teacher-search" class="search-input" placeholder="Buscar guías, syllabus, artículos o autores..." aria-label="Buscar material académico">
+          </div>
+          <button type="button" class="btn btn-outline" id="teacher-clear-filters">Limpiar filtros</button>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por especialidad">
+          <span class="filter-label">Especialidad:</span>
+          <button type="button" class="chip active" data-specialty="Todas">Todas</button>
+          <button type="button" class="chip" data-specialty="Pedagogía">Pedagogía</button>
+          <button type="button" class="chip" data-specialty="Ingeniería">Ingeniería</button>
+          <button type="button" class="chip" data-specialty="Humanidades">Humanidades</button>
+          <button type="button" class="chip" data-specialty="Ciencias">Ciencias</button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Recursos Académicos -->
+      <div id="teacher-resources-grid" class="cards-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 3: ADULTOS MAYORES (ALTA ACCESIBILIDAD)
+         ====================================================================== -->
+    <section id="view-mayores" class="view-section senior-mode" aria-labelledby="heading-mayores">
+      <div class="section-banner">
+        <div>
+          <h2 id="heading-mayores">Lectura Fácil y Accesible — Adultos Mayores</h2>
+          <p>Letras grandes, botones claros y lectura cómoda sin complicaciones. Puedes escribir o usar la búsqueda por voz simulada.</p>
+        </div>
+      </div>
+
+      <!-- Buscador Sencillo y Búsqueda por Voz Simulada -->
+      <div class="senior-search-box">
+        <label for="senior-search" style="font-weight: 700; color: var(--color-secondary); font-size: 1.25rem;">
+          ¿Qué libro o tema te gustaría leer hoy?
+        </label>
+        <input type="search" id="senior-search" class="senior-input" placeholder="Escribe aquí, por ejemplo: Poesía, Historia, Novela...">
+
+        <div class="senior-actions-row">
+          <button type="button" class="btn btn-accent btn-senior" id="btn-voice-sim">
+            🎙️ Buscar por voz (Simulación)
+          </button>
+          <button type="button" class="btn btn-outline btn-senior" id="btn-senior-clear">
+            Mostrar todos los libros
+          </button>
+        </div>
+
+        <div id="voice-feedback" class="voice-feedback" role="status" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="voice-feedback-text">Escuchando consulta de ejemplo...</span>
+        </div>
+      </div>
+
+      <!-- Tarjetas Grandes con Botón de Lectura -->
+      <div id="senior-books-grid" class="senior-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL GENÉRICO (CONFIRMACIONES Y LISTADOS DE PRÉSTAMOS/GUARDADOS)
+       ======================================================================== -->
+  <div id="generic-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="generic-modal-title">
+    <div class="modal-box">
+      <h3 id="generic-modal-title" class="modal-title">Confirmación</h3>
+      <div id="generic-modal-body" class="modal-body"></div>
+      <div id="generic-modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE LECTURA CÓMODA (PARA ADULTOS MAYORES)
+       ======================================================================== -->
+  <div id="reader-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="modal-box reader-modal">
+      <h3 id="reader-title" class="modal-title" style="font-size: 1.6rem;">Título del libro</h3>
+      <p id="reader-author" style="font-weight: 600; color: var(--color-text-muted); margin-bottom: 1rem; font-size: 1.1rem;"></p>
+
+      <div class="reader-toolbar">
+        <span style="font-weight: 700; color: var(--color-secondary);">Tamaño de letra:</span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" id="btn-font-decrease" aria-label="Reducir tamaño de letra">A- Menos</button>
+          <button type="button" class="btn btn-outline" id="btn-font-increase" aria-label="Aumentar tamaño de letra">A+ Más grande</button>
+        </div>
+      </div>
+
+      <article id="reader-text" class="reader-content"></article>
+
+      <div class="modal-actions" style="margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary btn-senior" id="btn-close-reader">
+          Cerrar lectura y volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts de Confirmación -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <footer class="main-footer">
+    <p><strong>BibliotecaGo</strong> • Plataforma web accesible bajo regla cromática 60-30-10 • Compatible con GitHub Pages</p>
+  </footer>
+
+  <!-- ========================================================================
+       LÓGICA DE APLICACIÓN EN JAVASCRIPT NATIVO
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. DATOS INICIALES (CATÁLOGOS LOCALES)
+         ---------------------------------------------------------------------- */
+      const STUDENT_BOOKS = [
+        {
+          id: 'st-1',
+          title: 'Cálculo Diferencial e Integral Aplicado',
+          author: 'Dra. Elena Mendoza',
+          subject: 'Matemáticas',
+          year: 2023,
+          description: 'Fundamentos de límites, derivadas e integrales con ejercicios resueltos paso a paso para primer año universitario.'
+        },
+        {
+          id: 'st-2',
+          title: 'Historia Contemporánea de América Latina',
+          author: 'Prof. Carlos Valdés',
+          subject: 'Historia',
+          year: 2022,
+          description: 'Análisis de los procesos sociales, económicos y culturales del siglo XX en la región.'
+        },
+        {
+          id: 'st-3',
+          title: 'Biología Celular y Molecular Moderna',
+          author: 'Dr. Javier Rojas',
+          subject: 'Ciencias',
+          year: 2024,
+          description: 'Estructura celular, genética básica y metabolismo energético explicado de forma visual y clara.'
+        },
+        {
+          id: 'st-4',
+          title: 'Antología del Cuento Hispanoamericano',
+          author: 'Comp. Lucía Benítez',
+          subject: 'Literatura',
+          year: 2021,
+          description: 'Selección comentada de relatos fundamentales del realismo mágico y la narrativa breve.'
+        },
+        {
+          id: 'st-5',
+          title: 'Estructuras de Datos y Algoritmos',
+          author: 'Ing. Martín Paredes',
+          subject: 'Informática',
+          year: 2024,
+          description: 'Guía práctica sobre complejidad computacional, árboles, grafos y optimización de código.'
+        },
+        {
+          id: 'st-6',
+          title: 'Álgebra Lineal y Geometría Analítica',
+          author: 'Dr. Roberto Salinas',
+          subject: 'Matemáticas',
+          year: 2022,
+          description: 'Matrices, espacios vectoriales y transformaciones lineales con aplicaciones en ciencias.'
+        },
+        {
+          id: 'st-7',
+          title: 'Química General y Sostenibilidad',
+          author: 'Dra. Sofía Navarro',
+          subject: 'Ciencias',
+          year: 2023,
+          description: 'Principios de estequiometría, enlaces químicos y química verde aplicada al medio ambiente.'
+        },
+        {
+          id: 'st-8',
+          title: 'Redacción Académica y Ensayo Crítico',
+          author: 'Prof. Mariana Ortega',
+          subject: 'Literatura',
+          year: 2023,
+          description: 'Técnicas de argumentación, citación y estructuración de textos científicos y humanísticos.'
+        }
+      ];
+
+      const TEACHER_RESOURCES = [
+        {
+          id: 'doc-1',
+          title: 'Guía de Aprendizaje Basado en Proyectos (ABP)',
+          author: 'Instituto de Innovación Educativa',
+          specialty: 'Pedagogía',
+          type: 'Guía Didáctica',
+          description: 'Metodología paso a paso para diseñar proyectos interdisciplinarios con rúbricas de evaluación formativa.'
+        },
+        {
+          id: 'doc-2',
+          title: 'Syllabus: Introducción a la Inteligencia Artificial Ética',
+          author: 'Dr. Andrés Villalobos',
+          specialty: 'Ingeniería',
+          type: 'Syllabus Completo',
+          description: 'Programa de 16 semanas con lecturas semanales, laboratorios prácticos y criterios de acreditación.'
+        },
+        {
+          id: 'doc-3',
+          title: 'Didáctica de la Filosofía y Pensamiento Crítico',
+          author: 'Dra. Beatriz Cárdenas',
+          specialty: 'Humanidades',
+          type: 'Artículo Arbitrado',
+          description: 'Estrategias de debate socrático y análisis de textos clásicos en el aula contemporánea.'
+        },
+        {
+          id: 'doc-4',
+          title: 'Manual de Prácticas de Laboratorio de Física',
+          author: 'MSc. Fernando Guzmán',
+          specialty: 'Ciencias',
+          type: 'Manual Práctico',
+          description: '12 experimentos reproducibles con materiales accesibles para demostrar leyes de mecánica y óptica.'
+        },
+        {
+          id: 'doc-5',
+          title: 'Diseño Universal para el Aprendizaje (DUA) en el Aula',
+          author: 'Equipo Accesibilidad Educativa',
+          specialty: 'Pedagogía',
+          type: 'Guía Didáctica',
+          description: 'Adaptaciones curriculares y recursos inclusivos para atender la diversidad de estilos de aprendizaje.'
+        },
+        {
+          id: 'doc-6',
+          title: 'Arquitectura de Software Sostenible y Pruebas',
+          author: 'Ing. Laura Montalvo',
+          specialty: 'Ingeniería',
+          type: 'Artículo Técnico',
+          description: 'Casos de estudio para enseñar patrones de diseño limpio y control de calidad en cursos superiores.'
+        }
+      ];
+
+      const SENIOR_BOOKS = [
+        {
+          id: 'sr-1',
+          title: 'Cuentos de la Selva y la Naturaleza',
+          author: 'Horacio Quiroga',
+          category: 'Relatos Clásicos',
+          summary: 'Historias entrañables sobre la vida en la naturaleza, la amistad y el respeto por los animales.',
+          content: 'Capítulo I: La tortuga gigante.\n\nHabía una vez un hombre que vivía en Buenos Aires y estaba muy contento porque era un hombre sano y trabajador. Pero un día se enfermó, y los médicos le dijeron que solamente yéndose al campo podría curarse.\n\nÉl no quería ir, porque tenía hermanos chicos a quienes daba de comer; y se enfermaba cada día más. Hasta que un amigo suyo, que era director del Zoológico, le dijo un día:\n—Usted es amigo mío, y es un hombre bueno y trabajador. Por eso quiero que se vaya a vivir al monte, a hacer mucho ejercicio al aire libre para curarse...'
+        },
+        {
+          id: 'sr-2',
+          title: 'Poesía Selecta para el Alma',
+          author: 'Gabriela Mistral y Antonio Machado',
+          category: 'Poesía',
+          summary: 'Poemas luminosos de lectura serena sobre el paisaje, la memoria y la calidez humana.',
+          content: 'Caminante, son tus huellas\nel camino y nada más;\ncaminante, no hay camino,\nse hace camino al andar.\n\nAl andar se hace camino\ny al volver la vista atrás\nse ve la senda que nunca\nse ha de volver a pisar.\n\nCaminante no hay camino\nsino estelas en la mar.'
+        },
+        {
+          id: 'sr-3',
+          title: 'Crónicas de Nuestra Historia y Tradiciones',
+          author: 'Ricardo Palma (Adaptación Lectura Fácil)',
+          category: 'Historia y Cultura',
+          summary: 'Relatos breves y amenos sobre costumbres, refranes y anécdotas históricas de nuestras ciudades.',
+          content: 'Las tradiciones populares guardan la memoria viva de nuestros pueblos. En las plazas antiguas, al caer la tarde, los vecinos se reunían para compartir historias transmitidas de abuelos a nietos.\n\nCada calle tiene un nombre que recuerda un oficio antiguo, una festividad o un personaje querido por su generosidad y sabiduría.'
+        },
+        {
+          id: 'sr-4',
+          title: 'El Jardín de las Plantas Medicinales',
+          author: 'Dra. Carmen Morales',
+          category: 'Salud y Bienestar',
+          summary: 'Guía sencilla sobre infusiones tradicionales, huertos caseros y el cuidado de plantas aromáticas.',
+          content: 'La manzanilla, la hierbabuena y el toronjil han acompañado los hogares durante generaciones.\n\nCultivar una pequeña maceta en una ventana soleada no solo perfuma el hogar, sino que ofrece una actividad relajante cada mañana al regar y observar el crecimiento de cada hoja.'
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. ESTADO GLOBAL DE LA APLICACIÓN
+         ---------------------------------------------------------------------- */
+      const state = {
+        activeView: 'view-estudiantes',
+        aiEnabled: true,
+        // Estudiantes
+        studentSearch: '',
+        studentSubject: 'Todas',
+        loanedBookIds: [], // Máximo 3 préstamos simultáneos
+        // Docentes
+        teacherSearch: '',
+        teacherSpecialty: 'Todas',
+        savedResourceIds: [],
+        // Adultos mayores
+        seniorSearch: '',
+        readerFontSize: 22
+      };
+
+      /* ----------------------------------------------------------------------
+         3. UTILIDADES DE INTERFAZ (TOASTS Y MODALES DE CONFIRMACIÓN)
+         ---------------------------------------------------------------------- */
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type === 'warning' ? 'warning' : ''}`;
+        toast.innerHTML = `<span>${message}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(20px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3400);
+      }
+
+      function openModal({ title, bodyHtml, actions }) {
+        const backdrop = document.getElementById('generic-modal');
+        const titleEl = document.getElementById('generic-modal-title');
+        const bodyEl = document.getElementById('generic-modal-body');
+        const actionsEl = document.getElementById('generic-modal-actions');
+
+        titleEl.textContent = title;
+        bodyEl.innerHTML = bodyHtml;
+        actionsEl.innerHTML = '';
+
+        actions.forEach((act) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn ${act.className || 'btn-outline'}`;
+          btn.textContent = act.label;
+          btn.addEventListener('click', () => {
+            closeModal();
+            if (act.onClick) act.onClick();
+          });
+          actionsEl.appendChild(btn);
+        });
+
+        backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('generic-modal').classList.remove('open');
+      }
+
+      /* ----------------------------------------------------------------------
+         4. NAVEGACIÓN ENTRE PANTALLAS E INTERRUPTOR DE IA SIMULADA
+         ---------------------------------------------------------------------- */
+      function initNavigation() {
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.view-section');
+
+        navButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            state.activeView = targetId;
+
+            navButtons.forEach((b) => {
+              const isSelected = b === btn;
+              b.classList.toggle('active', isSelected);
+              b.setAttribute('aria-pressed', String(isSelected));
+            });
+
+            sections.forEach((sec) => {
+              sec.classList.toggle('active', sec.id === targetId);
+            });
+          });
+        });
+
+        // Switch global para desactivar o activar funciones de IA simulada
+        const aiSwitch = document.getElementById('global-ai-switch');
+        aiSwitch.addEventListener('change', (e) => {
+          state.aiEnabled = e.target.checked;
+          const studentAi = document.getElementById('student-ai-module');
+          const teacherAi = document.getElementById('teacher-ai-module');
+
+          studentAi.classList.toggle('hidden', !state.aiEnabled);
+          teacherAi.classList.toggle('hidden', !state.aiEnabled);
+
+          showToast(
+            state.aiEnabled
+              ? 'Funciones de IA Simulada activadas.'
+              : 'Funciones de IA Simulada desactivadas por el usuario.',
+            state.aiEnabled ? 'success' : 'warning'
+          );
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. PANTALLA 1: ESTUDIANTES (CATÁLOGO, PRÉSTAMOS Y RECOMENDACIONES IA)
+         ---------------------------------------------------------------------- */
+      function renderStudentAIRecommendations() {
+        const container = document.getElementById('student-ai-list');
+        if (!state.aiEnabled) return;
+
+        // Lógica simulada basada en filtro de asignatura y búsqueda
+        let candidates = STUDENT_BOOKS.filter((b) => !state.loanedBookIds.includes(b.id));
+
+        if (state.studentSubject !== 'Todas') {
+          const sameSubject = candidates.filter((b) => b.subject === state.studentSubject);
+          if (sameSubject.length > 0) candidates = sameSubject;
+        }
+
+        if (state.studentSearch.trim() !== '') {
+          const q = state.studentSearch.toLowerCase();
+          const matched = candidates.filter(
+            (b) => b.title.toLowerCase().includes(q) || b.description.toLowerCase().includes(q)
+          );
+          if (matched.length > 0) candidates = matched;
+        }
+
+        const topRecs = candidates.slice(0, 2);
+
+        if (topRecs.length === 0) {
+          container.innerHTML = `<p style="color: var(--color-text-muted);">Ya tienes en préstamo todos los títulos sugeridos para esta categoría.</p>`;
+          return;
+        }
+
+        container.innerHTML = topRecs
+          .map((book) => {
+            const reason =
+              state.studentSubject !== 'Todas'
+                ? `Sugerido por tu interés en ${state.studentSubject}`
+                : `Alta demanda académica en ${book.subject}`;
+            return `
+              <div class="ai-rec-item">
+                <div>
+                  <span class="ai-reason">💡 ${reason}</span>
+                  <h4 style="margin: 0.25rem 0; color: var(--color-secondary);">${book.title}</h4>
+                  <small style="color: var(--color-text-muted);">${book.author}</small>
+                </div>
+                <button type="button" class="btn btn-accent" style="padding: 0.45rem 0.9rem; font-size: 0.88rem;" onclick="window.handleRequestLoan('${book.id}')">
+                  Solicitar préstamo sugerido
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderStudentBooks() {
+        const grid = document.getElementById('student-books-grid');
+        const query = state.studentSearch.trim().toLowerCase();
+
+        const filtered = STUDENT_BOOKS.filter((book) => {
+          const matchesSubject = state.studentSubject === 'Todas' || book.subject === state.studentSubject;
+          const matchesQuery =
+            query === '' ||
+            book.title.toLowerCase().includes(query) ||
+            book.author.toLowerCase().includes(query) ||
+            book.description.toLowerCase().includes(query);
+          return matchesSubject && matchesQuery;
+        });
+
+        document.getElementById('loan-count').textContent = state.loanedBookIds.length;
+        renderStudentAIRecommendations();
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3>No encontramos libros con esos criterios</h3>
+              <p>Intenta con otra palabra clave o selecciona "Todas" en las asignaturas.</p>
+              <button type="button" class="btn btn-secondary" id="empty-student-reset">Restablecer búsqueda</button>
+            </div>
+          `;
+          document.getElementById('empty-student-reset').addEventListener('click', resetStudentFilters);
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((book) => {
+            const isLoaned = state.loanedBookIds.includes(book.id);
+            return `
+              <article class="card">
+                <div>
+                  <div class="card-header-meta">
+                    <span class="tag-category">${book.subject}</span>
+                    <span class="status-badge ${isLoaned ? 'status-loaned' : 'status-available'}">
+                      ${isLoaned ? 'En tu préstamo' : 'Disponible'}
+                    </span>
+                  </div>
+                  <h3 class="card-title">${book.title}</h3>
+                  <p class="card-author">Autor: ${book.author} (${book.year})</p>
+                  <p class="card-desc">${book.description}</p>
+                </div>
+                <div class="card-footer">
+                  ${
+                    isLoaned
+                      ? `<button type="button" class="btn btn-danger-outline" onclick="window.handleReturnLoan('${book.id}')">
+                           Devolver libro
+                         </button>`
+                      : `<button type="button" class="btn btn-accent" onclick="window.handleRequestLoan('${book.id}')">
+                           Solicitar préstamo
+                         </button>`
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      // Prevención de errores: Validar límite de 3 libros y pedir confirmación modal
+      window.handleRequestLoan = function (bookId) {
+        const book = STUDENT_BOOKS.find((b) => b.id === bookId);
+        if (!book) return;
+
+        if (state.loanedBookIds.includes(bookId)) {
+          showToast('Este libro ya se encuentra en tu lista de préstamos.', 'warning');
+          return;
+        }
+
+        if (state.loanedBookIds.length >= 3) {
+          openModal({
+            title: 'Límite de préstamos alcanzado',
+            bodyHtml: `<p>Por normativa de <strong>BibliotecaGo</strong>, puedes tener hasta <strong>3 libros simultáneos</strong> en préstamo.</p>
+                       <p style="margin-top: 0.75rem;">Devuelve alguno de tus libros activos para solicitar <em>"${book.title}"</em>.</p>`,
+            actions: [
+              { label: 'Entendido', className: 'btn-secondary' }
+            ]
+          });
+          return;
+        }
+
+        openModal({
+          title: 'Confirmar solicitud de préstamo',
+          bodyHtml: `<p>¿Deseas confirmar el préstamo académico del siguiente ejemplar?</p>
+                     <div style="background: var(--color-surface-subtle); padding: 1rem; border-radius: 8px; margin-top: 0.85rem; border-left: 4px solid var(--color-accent);">
+                       <strong>${book.title}</strong><br>
+                       <span style="color: var(--color-text-muted); font-size: 0.9rem;">Autor: ${book.author} • Plazo: 14 días calendario</span>
+                     </div>`,
+          actions: [
+            { label: 'Cancelar', className: 'btn-outline' },
+            {
+              label: 'Confirmar préstamo',
+              className: 'btn-accent',
+              onClick: () => {
+                state.loanedBookIds.push(bookId);
+                renderStudentBooks();
+                showToast(`Préstamo confirmado: "${book.title}"`);
+              }
+            }
+          ]
+        });
+      };
+
+      window.handleReturnLoan = function (bookId) {
+        const book = STUDENT_BOOKS.find((b) => b.id === bookId);
+        if (!book) return;
+
+        openModal({
+          title: 'Confirmar devolución de libro',
+          bodyHtml: `<p>¿Deseas registrar la devolución de <strong>"${book.title}"</strong>? El ejemplar volverá a estar disponible inmediatamente.</p>`,
+          actions: [
+            { label: 'Mantener préstamo', className: 'btn-outline' },
+            {
+              label: 'Sí, devolver libro',
+              className: 'btn-secondary',
+              onClick: () => {
+                state.loanedBookIds = state.loanedBookIds.filter((id) => id !== bookId);
+                renderStudentBooks();
+                showToast(`Libro devuelto correctamente: "${book.title}"`);
+              }
+            }
+          ]
+        });
+      };
+
+      function resetStudentFilters() {
+        state.studentSearch = '';
+        state.studentSubject = 'Todas';
+        document.getElementById('student-search').value = '';
+        document.querySelectorAll('#view-estudiantes .chip').forEach((c) => {
+          c.classList.toggle('active', c.getAttribute('data-subject') === 'Todas');
+        });
+        renderStudentBooks();
+      }
+
+      function initStudentEvents() {
+        document.getElementById('student-search').addEventListener('input', (e) => {
+          state.studentSearch = e.target.value;
+          renderStudentBooks();
+        });
+
+        document.querySelectorAll('#view-estudiantes .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.studentSubject = chip.getAttribute('data-subject');
+            document.querySelectorAll('#view-estudiantes .chip').forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            renderStudentBooks();
+          });
+        });
+
+        document.getElementById('student-clear-filters').addEventListener('click', resetStudentFilters);
+
+        document.getElementById('btn-ver-prestamos').addEventListener('click', () => {
+          if (state.loanedBookIds.length === 0) {
+            openModal({
+              title: 'Mis préstamos activos (0/3)',
+              bodyHtml: '<p>Actualmente no tienes libros en préstamo. Explora el catálogo y pulsa <strong>"Solicitar préstamo"</strong> en el libro que necesites.</p>',
+              actions: [{ label: 'Cerrar', className: 'btn-secondary' }]
+            });
+            return;
+          }
+
+          const listHtml = state.loanedBookIds
+            .map((id) => {
+              const b = STUDENT_BOOKS.find((item) => item.id === id);
+              return `<li style="margin-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <span><strong>${b.title}</strong> (${b.subject})</span>
+                        <button type="button" class="btn btn-danger-outline" style="padding: 0.3rem 0.7rem; font-size: 0.85rem;" onclick="closeModalAndReturn('${b.id}')">Devolver</button>
+                      </li>`;
+            })
+            .join('');
+
+          openModal({
+            title: `Mis préstamos activos (${state.loanedBookIds.length}/3)`,
+            bodyHtml: `<ul style="list-style: none; padding: 0;">${listHtml}</ul>`,
+            actions: [{ label: 'Cerrar', className: 'btn-secondary' }]
+          });
+        });
+      }
+
+      window.closeModalAndReturn = function (bookId) {
+        closeModal();
+        window.handleReturnLoan(bookId);
+      };
+
+      /* ----------------------------------------------------------------------
+         6. PANTALLA 2: DOCENTES (RECURSOS, GUARDADOS Y ASISTENTE IA SIMULADO)
+         ---------------------------------------------------------------------- */
+      function renderTeacherResources() {
+        const grid = document.getElementById('teacher-resources-grid');
+        const query = state.teacherSearch.trim().toLowerCase();
+
+        const filtered = TEACHER_RESOURCES.filter((res) => {
+          const matchesSpec = state.teacherSpecialty === 'Todas' || res.specialty === state.teacherSpecialty;
+          const matchesQuery =
+            query === '' ||
+            res.title.toLowerCase().includes(query) ||
+            res.author.toLowerCase().includes(query) ||
+            res.type.toLowerCase().includes(query) ||
+            res.description.toLowerCase().includes(query);
+          return matchesSpec && matchesQuery;
+        });
+
+        document.getElementById('saved-count').textContent = state.savedResourceIds.length;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3>No se hallaron materiales académicos</h3>
+              <p>Prueba cambiando la especialidad o limpiando el término de búsqueda.</p>
+              <button type="button" class="btn btn-secondary" id="empty-teacher-reset">Mostrar todo el material</button>
+            </div>
+          `;
+          document.getElementById('empty-teacher-reset').addEventListener('click', resetTeacherFilters);
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((res) => {
+            const isSaved = state.savedResourceIds.includes(res.id);
+            return `
+              <article class="card">
+                <div>
+                  <div class="card-header-meta">
+                    <span class="tag-category">${res.specialty}</span>
+                    <span class="status-badge status-available">${res.type}</span>
+                  </div>
+                  <h3 class="card-title">${res.title}</h3>
+                  <p class="card-author">Autoría: ${res.author}</p>
+                  <p class="card-desc">${res.description}</p>
+                </div>
+                <div class="card-footer">
+                  <button type="button" class="btn ${isSaved ? 'btn-secondary' : 'btn-accent'}" onclick="window.toggleSaveResource('${res.id}')">
+                    ${isSaved ? '✓ Recurso guardado' : '🔖 Guardar recurso'}
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      window.toggleSaveResource = function (resId) {
+        const resource = TEACHER_RESOURCES.find((r) => r.id === resId);
+        if (!resource) return;
+
+        const exists = state.savedResourceIds.includes(resId);
+        if (exists) {
+          openModal({
+            title: 'Quitar de recursos guardados',
+            bodyHtml: `<p>¿Deseas quitar <strong>"${resource.title}"</strong> de tu carpeta personal de docente?</p>`,
+            actions: [
+              { label: 'Conservar', className: 'btn-outline' },
+              {
+                label: 'Quitar recurso',
+                className: 'btn-danger-outline',
+                onClick: () => {
+                  state.savedResourceIds = state.savedResourceIds.filter((id) => id !== resId);
+                  renderTeacherResources();
+                  showToast('Recurso eliminado de tu colección guardada.', 'warning');
+                }
+              }
+            ]
+          });
+        } else {
+          state.savedResourceIds.push(resId);
+          renderTeacherResources();
+          showToast(`Guardado en tu carpeta docente: "${resource.title}"`);
+        }
+      };
+
+      function generateSimulatedAssistantProposal() {
+        const specialty = document.getElementById('assistant-specialty').value;
+        const goal = document.getElementById('assistant-goal').value;
+        const output = document.getElementById('assistant-output');
+
+        const templates = {
+          plan: `<strong>Propuesta de Sesión (90 min) — ${specialty}</strong> <span class="ai-badge" style="margin-left:6px;">IA Simulada</span>
+                 <ul style="margin: 0.6rem 0 0 1.25rem;">
+                   <li><strong>Apertura (15 min):</strong> Pregunta detonadora contextualizada en problemas reales de ${specialty}.</li>
+                   <li><strong>Desarrollo activo (50 min):</strong> Análisis colaborativo de caso práctico utilizando guías del repositorio.</li>
+                   <li><strong>Cierre y síntesis (25 min):</strong> Mapa conceptual grupal y ticket de salida metacognitivo.</li>
+                 </ul>`,
+          evaluacion: `<strong>Rúbrica Formativa Sugerida — ${specialty}</strong> <span class="ai-badge" style="margin-left:6px;">IA Simulada</span>
+                 <ul style="margin: 0.6rem 0 0 1.25rem;">
+                   <li><strong>Dominio conceptual (40%):</strong> Rigor en el uso de terminología propia de ${specialty}.</li>
+                   <li><strong>Aplicación metodológica (40%):</strong> Resolución fundamentada y evidencia verificable.</li>
+                   <li><strong>Comunicación y ética (20%):</strong> Claridad expositiva y citación adecuada de fuentes.</li>
+                 </ul>`,
+          bibliografia: `<strong>Ruta Bibliográfica Recomendada — ${specialty}</strong> <span class="ai-badge" style="margin-left:6px;">IA Simulada</span>
+                 <p style="margin-top: 0.5rem;">Se sugiere combinar una <em>Guía Didáctica</em> introductoria con un <em>Artículo Arbitrado</em> reciente de la especialidad <strong>${specialty}</strong> disponible en el catálogo inferior para fomentar lectura crítica.</p>`
+        };
+
+        output.innerHTML = templates[goal];
+        showToast('Propuesta generada por el asistente simulado.');
+      }
+
+      function resetTeacherFilters() {
+        state.teacherSearch = '';
+        state.teacherSpecialty = 'Todas';
+        document.getElementById('teacher-search').value = '';
+        document.querySelectorAll('#view-docentes .chip').forEach((c) => {
+          c.classList.toggle('active', c.getAttribute('data-specialty') === 'Todas');
+        });
+        renderTeacherResources();
+      }
+
+      function initTeacherEvents() {
+        document.getElementById('teacher-search').addEventListener('input', (e) => {
+          state.teacherSearch = e.target.value;
+          renderTeacherResources();
+        });
+
+        document.querySelectorAll('#view-docentes .chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.teacherSpecialty = chip.getAttribute('data-specialty');
+            document.querySelectorAll('#view-docentes .chip').forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            renderTeacherResources();
+          });
+        });
+
+        document.getElementById('teacher-clear-filters').addEventListener('click', resetTeacherFilters);
+        document.getElementById('btn-generate-assistant').addEventListener('click', generateSimulatedAssistantProposal);
+
+        document.getElementById('btn-ver-guardados').addEventListener('click', () => {
+          if (state.savedResourceIds.length === 0) {
+            openModal({
+              title: 'Recursos guardados (0)',
+              bodyHtml: '<p>Aún no has guardado materiales académicos. Pulsa <strong>"Guardar recurso"</strong> en cualquier tarjeta para organizarlos aquí.</p>',
+              actions: [{ label: 'Cerrar', className: 'btn-secondary' }]
+            });
+            return;
+          }
+
+          const itemsHtml = state.savedResourceIds
+            .map((id) => {
+              const r = TEACHER_RESOURCES.find((item) => item.id === id);
+              return `<li style="margin-bottom: 0.65rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border);">
+                        <strong>${r.title}</strong><br>
+                        <small style="color: var(--color-text-muted);">${r.specialty} • ${r.type} — ${r.author}</small>
+                      </li>`;
+            })
+            .join('');
+
+          openModal({
+            title: `Recursos académicos guardados (${state.savedResourceIds.length})`,
+            bodyHtml: `<ul style="list-style: none; padding: 0;">${itemsHtml}</ul>`,
+            actions: [{ label: 'Cerrar', className: 'btn-secondary' }]
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. PANTALLA 3: ADULTOS MAYORES (VOZ SIMULADA Y LECTURA ACCESIBLE)
+         ---------------------------------------------------------------------- */
+      function renderSeniorBooks() {
+        const grid = document.getElementById('senior-books-grid');
+        const query = state.seniorSearch.trim().toLowerCase();
+
+        const filtered = SENIOR_BOOKS.filter((book) => {
+          return (
+            query === '' ||
+            book.title.toLowerCase().includes(query) ||
+            book.author.toLowerCase().includes(query) ||
+            book.category.toLowerCase().includes(query) ||
+            book.summary.toLowerCase().includes(query)
+          );
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3 style="font-size: 1.5rem;">No encontramos libros con esa palabra</h3>
+              <p style="font-size: 1.15rem;">Pulsa el botón verde para volver a ver todos los libros disponibles.</p>
+              <button type="button" class="btn btn-accent btn-senior" id="empty-senior-reset">Ver todos los libros</button>
+            </div>
+          `;
+          document.getElementById('empty-senior-reset').addEventListener('click', () => {
+            state.seniorSearch = '';
+            document.getElementById('senior-search').value = '';
+            renderSeniorBooks();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((book) => {
+            return `
+              <article class="senior-card">
+                <div>
+                  <span class="tag-category" style="font-size: 0.95rem;">${book.category}</span>
+                  <h3 style="margin-top: 0.6rem;">${book.title}</h3>
+                  <p class="author">Por: ${book.author}</p>
+                  <p style="margin-top: 0.65rem;">${book.summary}</p>
+                </div>
+                <button type="button" class="btn btn-accent btn-senior" onclick="window.openSeniorReader('${book.id}')">
+                  📖 Abrir lectura
+                </button>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      window.openSeniorReader = function (bookId) {
+        const book = SENIOR_BOOKS.find((b) => b.id === bookId);
+        if (!book) return;
+
+        document.getElementById('reader-title').textContent = book.title;
+        document.getElementById('reader-author').textContent = `Autor: ${book.author} • ${book.category}`;
+        const textContainer = document.getElementById('reader-text');
+        textContainer.style.fontSize = `${state.readerFontSize}px`;
+        textContainer.innerHTML = book.content
+          .split('\n\n')
+          .map((p) => `<p style="margin-bottom: 1.1rem;">${p.replace(/\n/g, '<br>')}</p>`)
+          .join('');
+
+        document.getElementById('reader-modal').classList.add('open');
+      };
+
+      function initSeniorEvents() {
+        const searchInput = document.getElementById('senior-search');
+        searchInput.addEventListener('input', (e) => {
+          state.seniorSearch = e.target.value;
+          renderSeniorBooks();
+        });
+
+        document.getElementById('btn-senior-clear').addEventListener('click', () => {
+          state.seniorSearch = '';
+          searchInput.value = '';
+          document.getElementById('voice-feedback').classList.remove('active');
+          renderSeniorBooks();
+          showToast('Mostrando todos los libros de lectura fácil.');
+        });
+
+        // Simulación de búsqueda por voz accesible
+        const sampleVoiceQueries = ['Poesía', 'Historia', 'Plantas', 'Selva'];
+        let voiceIndex = 0;
+
+        document.getElementById('btn-voice-sim').addEventListener('click', () => {
+          const feedbackBox = document.getElementById('voice-feedback');
+          const feedbackText = document.getElementById('voice-feedback-text');
+
+          feedbackBox.classList.add('active');
+          feedbackText.textContent = 'Simulación de micrófono activa: escuchando tu voz...';
+
+          setTimeout(() => {
+            const chosenPhrase = sampleVoiceQueries[voiceIndex % sampleVoiceQueries.length];
+            voiceIndex++;
+
+            searchInput.value = chosenPhrase;
+            state.seniorSearch = chosenPhrase;
+            feedbackText.textContent = `Consulta reconocida (Simulación): "${chosenPhrase}"`;
+            renderSeniorBooks();
+            showToast(`Búsqueda por voz simulada: "${chosenPhrase}"`);
+          }, 1100);
+        });
+
+        // Controles de tamaño de letra en el modal de lectura
+        document.getElementById('btn-font-increase').addEventListener('click', () => {
+          if (state.readerFontSize < 32) {
+            state.readerFontSize += 2;
+            document.getElementById('reader-text').style.fontSize = `${state.readerFontSize}px`;
+          }
+        });
+
+        document.getElementById('btn-font-decrease').addEventListener('click', () => {
+          if (state.readerFontSize > 18) {
+            state.readerFontSize -= 2;
+            document.getElementById('reader-text').style.fontSize = `${state.readerFontSize}px`;
+          }
+        });
+
+        document.getElementById('btn-close-reader').addEventListener('click', () => {
+          document.getElementById('reader-modal').classList.remove('open');
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. INICIALIZACIÓN AL CARGAR EL DOCUMENTO
+         ---------------------------------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        initNavigation();
+        initStudentEvents();
+        initTeacherEvents();
+        initSeniorEvents();
+
+        renderStudentBooks();
+        renderTeacherResources();
+        renderSeniorBooks();
+      });
+    })();
+  </script>
+</body>
+</html>
